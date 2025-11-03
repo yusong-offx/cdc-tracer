@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_DB: test_db
+      POSTGRES_INITDB_ARGS: -c wal_level=logical -c max_replication_slots=5 -c max_wal_senders=5
+    ports:
+      - "5432:5432"
+
+  pulsar:
+    image: apachepulsar/pulsar:4.1.1
+    # 1. 환경 변수를 conf 파일에 적용하는 스크립트를 먼저 실행하도록 command 수정
+    command: >
+      bash -c "bin/apply-config-from-env.py conf/standalone.conf &&
+      bin/pulsar standalone"
+    ports:
+      - "6650:6650"
+      - "8080:8080"
+    volumes:
+      - pulsardata:/pulsar/data
+      - pulsarconf:/pulsar/conf
+
+volumes:
+  pulsardata:
+  pulsarconf:
+  postgres-data:

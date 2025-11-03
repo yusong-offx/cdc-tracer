@@ -1,0 +1,25 @@
+tenant: "public"
+namespace: "default"
+name: "debezium-postgres-source"
+topicName: "postgres-cdc-data"
+# 위치 맞추기
+archive: "$PWD/pulsar-io-debezium-postgres-4.1.1.nar"
+parallelism: 1
+
+configs:
+  pulsar.service.url: "pulsar://127.0.0.1:6650"
+
+  # Debezium 클래스 및 서버 이름
+  connector.class: "io.debezium.connector.postgresql.PostgresConnector"
+
+  # PostgreSQL 연결 정보 (Docker run 값과 일치)
+  database.hostname: "127.0.0.1"
+  database.port: "5432"
+  database.user: "cdc_user"
+  database.password: "secure_password"
+  database.dbname: "production_db"
+
+  # CDC 플러그인 및 대상 테이블
+  plugin.name: "pgoutput"
+  table.include.list: "public.*"
+  topic.prefix: "cdc_server"
